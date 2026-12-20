@@ -1,128 +1,93 @@
 # Muziq Backend
 
-音樂搜尋 API 後端服務，使用 FastAPI 串接 iTunes API，提供歌曲搜尋與預覽連結。
+Muziq searches the Taiwan iTunes catalog and returns up to 10 songs per request, with audio previews when available.
 
-## 技術棧
+## Requirements
 
-- **Python 3**
-- **FastAPI** — Web 框架
-- **httpx** — 非同步 HTTP 客戶端（呼叫 iTunes API）
-- **uvicorn** — ASGI 伺服器
-- **Pydantic** — 資料驗證與設定
+- [Python](https://www.python.org/downloads/) 3.10 or later. The examples use Python 3.13.
+- Internet access to reach `https://itunes.apple.com`. No API key is required.
 
-## 專案結構
+## Run locally
 
-```
-backend/
-├── app/
-│   ├── main.py              # FastAPI 應用進入點，掛載路由
-│   ├── api/
-│   │   └── search.py        # 搜尋相關 API 路由
-│   ├── services/
-│   │   └── music_service.py # 串接 iTunes API 的服務層
-│   └── model/
-│       └── song.py          # 歌曲資料模型 (Pydantic)
-├── requirements.txt         # Python 依賴
-├── .env.local               # 本機環境變數設定（不版控，可選）
-├── .gitignore
-└── README.md
-```
+Run these commands from the project root. After the initial setup, repeat steps 2 and 4 to start a new session.
 
-## 環境需求
-
-- Python 3.10+
-- 可連線至 iTunes API（`https://itunes.apple.com`）
-
-## 安裝與執行
-
-### 1. 建立虛擬環境
+### 1. Create a virtual environment
 
 ```bash
-cd backend
-python -m venv venv
+python3.13 -m venv .venv
 ```
 
-### 2. 啟動虛擬環境
+On Windows, use `py -3.13 -m venv .venv`.
 
-- **Windows (PowerShell):** `.\venv\Scripts\Activate.ps1`
-- **Windows (CMD):** `venv\Scripts\activate.bat`
-- **macOS/Linux:** `source venv/bin/activate`
+### 2. Activate the virtual environment
 
-### 3. 安裝依賴
+- macOS or Linux — `source .venv/bin/activate`
+- Windows PowerShell — `.\.venv\Scripts\Activate.ps1`
+- Windows Command Prompt — `.venv\Scripts\activate.bat`
+
+### 3. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 4. 啟動伺服器
-
-從 `backend/app` 目錄執行（因 `main.py` 位於 `app` 下）：
+### 4. Start the development server
 
 ```bash
-cd app
-uvicorn main:app --reload
+fastapi dev app/main.py
 ```
 
-預設為 http://127.0.0.1:8000。  
-開發時使用 `--reload` 會自動重載程式碼變更。
+The server reloads automatically when you edit Python files. Try a search in [Swagger UI](http://127.0.0.1:8000/docs) or browse the API reference in [ReDoc](http://127.0.0.1:8000/redoc).
 
-## API 說明
+## Search for songs
 
-### 搜尋音樂 `GET /api/v1/search`
+`GET /api/v1/search` accepts one required string query parameter, `term`. Enter a song title, artist name, or other search phrase.
 
-依關鍵字搜尋歌曲，資料來源為 iTunes API（台灣區），回傳精簡欄位。
-
-**查詢參數**
-
-| 參數 | 類型   | 必填 | 說明       |
-| ---- | ------ | ---- | ---------- |
-| term | string | 是   | 搜尋關鍵字 |
-
-**範例請求**
-
-```http
-GET /api/v1/search?term=周杰倫
+```bash
+curl 'http://127.0.0.1:8000/api/v1/search?term=Beatles'
 ```
 
-**成功回應 (200)**
+### Example response (200 OK)
 
 ```json
 {
   "status": "success",
   "data": [
     {
-      "id": "123456789",
-      "title": "歌曲名稱",
-      "artist": "藝人名稱",
+      "id": "1441164805",
+      "title": "Yesterday",
+      "artist": "The Beatles",
       "previewUrl": "https://audio-ssl.itunes.apple.com/..."
     }
   ]
 }
 ```
 
-**錯誤回應**
+The example shows one result with a shortened preview URL. Check that `previewUrl` is neither empty nor null before playing the 30-second preview.
 
-- **400** — 未提供 `term`
-- **502** — 無法取得 iTunes API 資料
-- **500** — 伺服器內部錯誤
+### Errors
 
-**說明**
+- **422** — The request is missing the required `term` parameter.
+- **500** — The search failed. The route currently returns this status for blank search terms and upstream errors as well.
 
-- 目前每次搜尋最多回傳 **10 筆** 結果（`limit=10`），地區為 **TW**。
-- `previewUrl` 為 30 秒試聽檔連結，可直接用於前端播放。
+## Configuration
 
-## 互動式文件
+No environment variables are required. To change the default route prefix, set `API_PREFIX` in your shell before starting the server. For example, setting it to `/api` changes the search endpoint from `/api/v1/search` to `/api/search`.
 
-啟動服務後可至以下網址查看與測試 API：
+## Project structure
 
-- **Swagger UI:** http://127.0.0.1:8000/docs
-- **ReDoc:** http://127.0.0.1:8000/redoc
+```text
+muziq-rebuild-backend/
+├── app/
+│   ├── main.py                 # FastAPI entry point and router registration
+│   ├── api/search.py           # Search endpoint
+│   ├── services/music_service.py  # Asynchronous iTunes requests using HTTPX
+│   └── model/song.py           # Pydantic response models
+├── requirements.txt            # Python dependencies
+├── .gitignore
+└── README.md
+```
 
-## 環境變數
+## Data source and usage
 
-若有敏感設定或需覆寫預設值，可於專案根目錄建立 `.env`（已列入 `.gitignore`），並在程式中以 `python-dotenv` 等讀取。目前 API 無必填環境變數。
-
-## 授權與備註
-
-- 搜尋資料來自 [iTunes Search API](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/)。
-- 本後端僅供學習與專案使用，請遵守 Apple 相關使用條款。
+Search results come from the [iTunes Search API](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/). This backend is intended for learning and project use. Follow Apple's terms when using catalog data and previews.
