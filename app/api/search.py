@@ -1,4 +1,4 @@
-"""搜尋相關 API 路由。"""
+"""Music search routes."""
 from fastapi import APIRouter, HTTPException
 import os
 from model.song import SongResponse
@@ -9,7 +9,7 @@ router = APIRouter(prefix=os.getenv("API_PREFIX", "/api/v1"), tags=["search"])
 
 @router.get("/search", response_model=SongResponse)
 async def search_music_endpoint(term: str):
-    """依關鍵字搜尋音樂，資料來源為 iTunes API（台灣區）。"""
+    """Search the Taiwan iTunes catalog for up to 10 songs matching the search term."""
     try:
         result = await search_music(term)
         return result
