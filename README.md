@@ -5,7 +5,7 @@ Muziq searches the Taiwan iTunes catalog and returns up to 10 songs per request,
 ## Requirements
 
 - Install [uv](https://docs.astral.sh/uv/getting-started/installation/) to manage Python and project dependencies.
-- The project supports Python 3.10 or later. For local development, uv uses Python 3.14 as specified in `.python-version` and downloads it if needed.
+- The project requires Python 3.10 or later. uv can download a compatible version if needed.
 - Internet access is required to reach `https://itunes.apple.com`. No API key is required.
 
 ## Run locally
@@ -68,7 +68,6 @@ muziq-rebuild-backend/
 │   ├── api/search.py           # Search endpoint
 │   ├── services/music_service.py  # Asynchronous iTunes requests using HTTPX
 │   └── model/song.py           # Pydantic response models
-├── .python-version             # Local Python version
 ├── pyproject.toml              # Project metadata and direct dependencies
 ├── uv.lock                     # Resolved dependency versions
 ├── .gitignore
