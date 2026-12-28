@@ -4,37 +4,22 @@ Muziq searches the Taiwan iTunes catalog and returns up to 10 songs per request,
 
 ## Requirements
 
-- [Python](https://www.python.org/downloads/) 3.10 or later. The examples use Python 3.13.
-- Internet access to reach `https://itunes.apple.com`. No API key is required.
+- Install [uv](https://docs.astral.sh/uv/getting-started/installation/) to manage Python and project dependencies.
+- The project requires Python 3.10 or later. uv can download a compatible version if needed.
+- Internet access is required to reach `https://itunes.apple.com`. No API key is required.
 
 ## Run locally
 
-Run these commands from the project root. After the initial setup, repeat steps 2 and 4 to start a new session.
-
-### 1. Create a virtual environment
+From the project root, create the virtual environment and install the dependencies pinned in `uv.lock`.
 
 ```bash
-python3.13 -m venv .venv
+uv sync --locked
 ```
 
-On Windows, use `py -3.13 -m venv .venv`.
-
-### 2. Activate the virtual environment
-
-- macOS or Linux — `source .venv/bin/activate`
-- Windows PowerShell — `.\.venv\Scripts\Activate.ps1`
-- Windows Command Prompt — `.venv\Scripts\activate.bat`
-
-### 3. Install dependencies
+Start the development server with the following command. You can reuse it in a new terminal without activating `.venv`.
 
 ```bash
-python -m pip install -r requirements.txt
-```
-
-### 4. Start the development server
-
-```bash
-fastapi dev app/main.py
+uv run fastapi dev app/main.py
 ```
 
 The server reloads automatically when you edit Python files. Try a search in [Swagger UI](http://127.0.0.1:8000/docs) or browse the API reference in [ReDoc](http://127.0.0.1:8000/redoc).
@@ -83,7 +68,8 @@ muziq-rebuild-backend/
 │   ├── api/search.py           # Search endpoint
 │   ├── services/music_service.py  # Asynchronous iTunes requests using HTTPX
 │   └── model/song.py           # Pydantic response models
-├── requirements.txt            # Python dependencies
+├── pyproject.toml              # Project metadata and direct dependencies
+├── uv.lock                     # Resolved dependency versions
 ├── .gitignore
 └── README.md
 ```
