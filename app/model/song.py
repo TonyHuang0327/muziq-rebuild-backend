@@ -1,13 +1,15 @@
-from pydantic import BaseModel
-from typing import List
+from sqlmodel import Field, SQLModel
 
-class Song(BaseModel):
-    """A single song in the search results."""
-    id: str
-    title: str
-    artist: str
-    previewUrl: str | None  # Optional URL for a 30-second iTunes preview.
 
-class SongResponse(BaseModel):
+class Song(SQLModel, table=True):
+    __tablename__ = "songs"
+
+    id: str = Field(primary_key=True)
+    title: str = Field(index=True)
+    artist: str = Field(index=True)
+    preview_url: str | None = None
+
+
+class SongResponse(SQLModel):
     status: str
-    data: List[Song]
+    data: list[Song]

@@ -56,7 +56,7 @@ async def search_music(term: str) -> dict:
                     "id": str(track_id),
                     "title": title,
                     "artist": artist,
-                    "previewUrl": song.get("previewUrl", ""),
+                    "preview_url": song.get("previewUrl", ""),
                 })
 
         return {"status": "success", "data": clean_data}
