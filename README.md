@@ -42,13 +42,13 @@ curl 'http://127.0.0.1:8000/api/v1/search?term=Beatles'
       "id": "1441164805",
       "title": "Yesterday",
       "artist": "The Beatles",
-      "previewUrl": "https://audio-ssl.itunes.apple.com/..."
+      "preview_url": "https://audio-ssl.itunes.apple.com/..."
     }
   ]
 }
 ```
 
-The example shows one result with a shortened preview URL. Check that `previewUrl` is neither empty nor null before playing the 30-second preview.
+The example shows one result with a shortened preview URL. Check that `preview_url` is neither empty nor null before playing the 30-second preview.
 
 ### Errors
 
