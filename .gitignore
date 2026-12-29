@@ -8,3 +8,6 @@ __pycache__/
 
 # AI agent skills
 .agents/
+
+# Database
+*.db

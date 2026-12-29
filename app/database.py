@@ -1,13 +1,10 @@
-import sqlite3
+from sqlmodel import SQLModel, Session, create_engine
 
-conn = sqlite3.connect('muziq.db')
+engine = create_engine("sqlite:///muziq.db")
 
-cursor = conn.cursor()
-cursor.execute('CREATE TABLE IF NOT EXISTS songs('
-               'id INTEGER PRIMARY KEY, '
-               'title TEXT, '
-               'artist TEXT, '
-               'preview_url TEXT)')
+def init_db():
+    SQLModel.metadata.create_all(engine)
 
-conn.commit()
-conn.close()
+def get_session():
+    with Session(engine) as session:
+        yield session
